@@ -360,6 +360,7 @@ public class AccountDialog {
                 : formatInvestmentType(existing.getInvestmentType()));
         typeCb.setMaxWidth(Double.MAX_VALUE);
 
+        TextField institutionFld = tf(isNew ? "" : nvl(existing.getInstitutionName()), "Bank, broker, fund house, or institution");
         TextField folioFld  = tf(isNew ? "" : nvl(existing.getFolioAccountNumber()), "Folio / account number");
         TextField invAmtFld = tf(isNew ? "0"
                 : String.format("%.0f", existing.getInvestedAmountPaise() / 100.0), "Total invested amount");
@@ -374,10 +375,11 @@ public class AccountDialog {
         UiUtils.addFormRow(g, 0, "Name*",                    nameFld);
         UiUtils.addFormRow(g, 1, "Description",              descFld);
         UiUtils.addFormRow(g, 2, "Investment Type",          typeCb);
-        UiUtils.addFormRow(g, 3, "Currency",                 currencyFld);
-        UiUtils.addFormRow(g, 4, "Status",                   statusCb);
-        UiUtils.addFormRow(g, 5, "Account Number",           folioFld);
-        UiUtils.addFormRow(g, 6, "Opening Invested Amount*", invAmtFld);
+        UiUtils.addFormRow(g, 3, "Institution",              institutionFld);
+        UiUtils.addFormRow(g, 4, "Currency",                 currencyFld);
+        UiUtils.addFormRow(g, 5, "Status",                   statusCb);
+        UiUtils.addFormRow(g, 6, "Account Number",           folioFld);
+        UiUtils.addFormRow(g, 7, "Opening Invested Amount*", invAmtFld);
 
         dlg.getDialogPane().setContent(scrolled(g));
         ButtonType saveBtn = UiUtils.addSaveCancel(dlg.getDialogPane());
@@ -389,6 +391,7 @@ public class AccountDialog {
             InvestmentAccount acc = isNew ? new InvestmentAccount(name, itype) : existing;
             if (!isNew) acc.setName(name);
             acc.setDescription(descFld.getText().trim());
+            acc.setInstitutionName(institutionFld.getText().trim());
             acc.setFolioAccountNumber(folioFld.getText().trim());
             try { acc.setInvestedAmountPaise(Math.round(
                     Double.parseDouble(invAmtFld.getText().replace(",", "")) * 100));

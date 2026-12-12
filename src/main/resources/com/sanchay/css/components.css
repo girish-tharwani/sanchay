@@ -770,6 +770,23 @@
     -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, -brand-light, -brand-mid);
 }
 
+.dialog-pane .button-bar .button.btn-gold {
+    -fx-background-color: rgba(240,165,0,0.12);
+    -fx-border-color: rgba(240,165,0,0.40);
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-text-fill: #b37800;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+    -fx-padding: 5px 14px;
+}
+
+.dialog-pane .button-bar .button.btn-gold:hover {
+    -fx-background-color: rgba(240,165,0,0.22);
+}
+
 /* ── Dialog components ───────────────────────────────────────────────────── */
 /* Header bar above dialog content (light surface + bottom border) */
 .dialog-header-bar {

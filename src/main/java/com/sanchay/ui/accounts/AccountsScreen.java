@@ -413,6 +413,7 @@ public class AccountsScreen {
                         .mapToLong(t -> t.getRedeemDetails() != null && t.getRedeemDetails().getPrincipalPaise() > 0
                                 ? t.getRedeemDetails().getPrincipalPaise() : t.getAmountPaise()).sum();
             addField(fields, "Investment Type",         ia.getAccountType());
+            addField(fields, "Institution",              ia.getInstitutionName());
             addField(fields, "Account Number",           ia.getFolioAccountNumber());
             addField(fields, "Current Invested Amount", MoneyFormatter.format(Math.max(0, invested)));
             if (isMarketValueAccount(ia)) {

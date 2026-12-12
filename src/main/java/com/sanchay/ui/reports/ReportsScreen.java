@@ -4,6 +4,9 @@ import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import com.sanchay.model.Account;
+
+import java.util.function.Consumer;
 
 /**
  * Reports module — two tabs.
@@ -15,11 +18,13 @@ public class ReportsScreen {
     private final ExpenseReportTab summaryTab;
     private final ExpenseTrendTab  trendTab;
     private final CashFlowForecastTab cashFlowTab;
+    private final FamilyFinancialGuideTab familyGuideTab;
 
-    public ReportsScreen() {
+    public ReportsScreen(Consumer<Account> onAccountSelected) {
         summaryTab  = new ExpenseReportTab();
         trendTab    = new ExpenseTrendTab();
         cashFlowTab = new CashFlowForecastTab();
+        familyGuideTab = new FamilyFinancialGuideTab(onAccountSelected);
 
         TabPane tabPane = new TabPane();
         tabPane.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
@@ -33,7 +38,10 @@ public class ReportsScreen {
         Tab t3 = new Tab("Cash Flow Forecast");
         t3.setContent(cashFlowTab.getView());
 
-        tabPane.getTabs().addAll(t1, t2, t3);
+        Tab t4 = new Tab("Family Financial Guide");
+        t4.setContent(familyGuideTab.getView());
+
+        tabPane.getTabs().addAll(t1, t2, t3, t4);
 
         VBox panel = new VBox(0);
         panel.getStyleClass().add("main-panel");
@@ -54,5 +62,6 @@ public class ReportsScreen {
         summaryTab.refresh();
         trendTab.refresh();
         cashFlowTab.refresh();
+        familyGuideTab.refresh();
     }
 }

@@ -299,7 +299,7 @@ public class MainWindow {
                 yield insuranceScreen.getView();
             }
             case "Reports" -> {
-                if (reportsScreen == null) reportsScreen = new ReportsScreen();
+                if (reportsScreen == null) reportsScreen = new ReportsScreen(this::navigateToTransactions);
                 reportsScreen.refresh();
                 yield reportsScreen.getView();
             }

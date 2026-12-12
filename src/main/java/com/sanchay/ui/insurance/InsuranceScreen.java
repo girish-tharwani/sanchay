@@ -5,6 +5,7 @@ import com.sanchay.model.InsurancePolicy;
 import com.sanchay.service.DataStore;
 import com.sanchay.service.MoneyFormatter;
 import com.sanchay.ui.UiUtils;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -101,10 +102,21 @@ public class InsuranceScreen {
     }
 
     private void showPolicyDetails(InsurancePolicy policy) {
-        Dialog<Void> dialog = new Dialog<>();
-        UiUtils.initDialog(dialog, safe(policy.getPolicyName(), "Insurance Policy"), "ⓘ", 500);
-        VBox details = new VBox(10);
-        details.setPadding(new Insets(16));
+        VBox panel = new VBox(16);
+        panel.getStyleClass().add("main-panel");
+        panel.setPadding(new Insets(24));
+
+        HBox header = new HBox(12);
+        header.setAlignment(Pos.CENTER_LEFT);
+        Button back = new Button("←");
+        back.getStyleClass().add("btn-secondary");
+        back.setTooltip(new Tooltip("Back to insurance policies"));
+        back.setOnAction(e -> buildView());
+        Label title = new Label(safe(policy.getPolicyName(), "Insurance Policy") + " — Details");
+        title.getStyleClass().add("screen-title");
+        header.getChildren().addAll(back, title);
+
+        VBox details = new VBox(8);
         details.getChildren().addAll(
                 detailLine("Type", policy.getType() == null ? "—" : titleCase(policy.getType().name())),
                 detailLine("Provider", safe(policy.getProvider(), "—")),
@@ -118,23 +130,33 @@ public class InsuranceScreen {
                 detailLine("End date", formatDate(policy.getEndDate())),
                 detailLine("Nominee", safe(policy.getNominee(), "—")),
                 detailLine("Notes", safe(policy.getNotes(), "—")));
-        ScrollPane scroll = new ScrollPane(details);
+
+        Button edit = new Button("Edit");
+        edit.getStyleClass().add("btn-gold");
+        edit.setOnAction(e -> {
+            editPolicy(policy);
+            showPolicyDetails(policy);
+        });
+        HBox actions = new HBox(edit);
+        actions.setAlignment(Pos.CENTER_LEFT);
+        panel.getChildren().addAll(header, details, actions);
+
+        ScrollPane scroll = new ScrollPane(panel);
         scroll.setFitToWidth(true);
-        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        dialog.getDialogPane().setContent(scroll);
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-        dialog.showAndWait();
+        scroll.getStyleClass().add("scroll-page-bg");
+        view.getChildren().setAll(scroll);
     }
 
     private HBox detailLine(String label, String value) {
         Label key = new Label(label);
         key.getStyleClass().add("form-label");
-        key.setMinWidth(120);
+        key.setMinWidth(180);
         Label text = new Label(value);
         text.getStyleClass().add("text-form-value");
         text.setWrapText(true);
         HBox line = new HBox(12, key, text);
         line.setAlignment(Pos.TOP_LEFT);
+        line.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(text, Priority.ALWAYS);
         return line;
     }
@@ -158,6 +180,7 @@ public class InsuranceScreen {
         TextField name = field(policy.getPolicyName(), "Policy name");
         TextField number = field(policy.getPolicyNumber(), "Optional; avoid full sensitive identifiers");
         TextField employer = field(policy.getEmployer(), "Employer name (for group cover)");
+        Label employerLabel = new Label("Employer");
         TextField cover = field(policy.getCoveragePaise() == 0 ? "" : BigDecimal.valueOf(policy.getCoveragePaise(), 2).toPlainString(), "Amount in " + DataStore.getInstance().getCurrency());
         TextField premium = field(policy.getPremiumPaise() == 0 ? "" : BigDecimal.valueOf(policy.getPremiumPaise(), 2).toPlainString(), "Personal policy premium");
         ComboBox<String> frequency = new ComboBox<>(); frequency.getItems().setAll("Monthly", "Quarterly", "Half-yearly", "Yearly", "Every 2 years"); frequency.setValue(policy.getPremiumFrequency() == null ? "Yearly" : policy.getPremiumFrequency()); frequency.setMaxWidth(Double.MAX_VALUE);
@@ -173,24 +196,73 @@ public class InsuranceScreen {
         }
         if (memberChecks.isEmpty()) memberBox.getChildren().add(new Label("Add household members in Profile to link covered people."));
 
-        form.addRow(row++, new Label("Policy type"), type); form.addRow(row++, new Label("Provided by"), source);
-        form.addRow(row++, new Label("Provider"), provider); form.addRow(row++, new Label("Policy name"), name);
-        form.addRow(row++, new Label("Policy number"), number); form.addRow(row++, new Label("Employer"), employer);
-        form.addRow(row++, new Label("Coverage amount"), cover); form.addRow(row++, new Label("Premium amount"), premium); form.addRow(row++, new Label("Premium frequency"), frequency);
-        form.addRow(row++, new Label("Start date"), start); form.addRow(row++, new Label("Renewal date"), renewal); form.addRow(row++, new Label("End date"), end);
-        form.addRow(row++, new Label("Covered people"), memberBox); form.addRow(row++, new Label("Nominee"), nominee); form.addRow(row, new Label("Notes"), notes);
+        UiUtils.addFormRow(form, row++, "Policy type", type);
+        UiUtils.addFormRow(form, row++, "Provided by", source);
+        UiUtils.addFormRow(form, row++, "Provider", provider);
+        UiUtils.addFormRow(form, row++, "Policy name", name);
+        UiUtils.addFormRow(form, row++, "Policy number", number);
+        employerLabel.getStyleClass().add("form-label");
+        form.add(employerLabel, 0, row);
+        form.add(employer, 1, row++);
+        GridPane.setFillWidth(employer, true);
+        UiUtils.addFormRow(form, row++, "Coverage amount", cover);
+        UiUtils.addFormRow(form, row++, "Premium amount", premium);
+        UiUtils.addFormRow(form, row++, "Premium frequency", frequency);
+        UiUtils.addFormRow(form, row++, "Start date", start);
+        UiUtils.addFormRow(form, row++, "Renewal date", renewal);
+        UiUtils.addFormRow(form, row++, "End date", end);
+        UiUtils.addFormRow(form, row++, "Covered people", memberBox);
+        UiUtils.addFormRow(form, row++, "Nominee", nominee);
+        UiUtils.addFormRow(form, row, "Notes", notes);
         source.valueProperty().addListener((obs, old, val) -> { boolean group = val == InsurancePolicy.Source.EMPLOYER; employer.setDisable(!group); premium.setDisable(group); frequency.setDisable(group); });
         boolean group = source.getValue() == InsurancePolicy.Source.EMPLOYER; employer.setDisable(!group); premium.setDisable(group); frequency.setDisable(group);
         employer.visibleProperty().bind(source.valueProperty().isEqualTo(InsurancePolicy.Source.EMPLOYER));
         employer.managedProperty().bind(employer.visibleProperty());
+        employerLabel.visibleProperty().bind(employer.visibleProperty());
+        employerLabel.managedProperty().bind(employer.visibleProperty());
         ScrollPane formScroll = new ScrollPane(form);
         formScroll.setFitToWidth(true);
         formScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        formScroll.getStyleClass().add("scroll-transparent");
         form.setMinWidth(0);
         GridPane.setHgrow(notes, Priority.ALWAYS);
         dialog.getDialogPane().setContent(formScroll);
         ButtonType saveType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, saveType);
+        Button saveButton = (Button) dialog.getDialogPane().lookupButton(saveType);
+        saveButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String error = null;
+            Node invalidField = null;
+            if (name.getText().isBlank()) {
+                error = "Enter a policy name.";
+                invalidField = name;
+            } else if (provider.getText().isBlank()) {
+                error = "Enter the insurer or benefits provider.";
+                invalidField = provider;
+            } else {
+                try {
+                    parseMoney(cover.getText());
+                } catch (RuntimeException ex) {
+                    error = ex.getMessage();
+                    invalidField = cover;
+                }
+                if (error == null && source.getValue() == InsurancePolicy.Source.PERSONAL) {
+                    try {
+                        parseMoney(premium.getText());
+                    } catch (RuntimeException ex) {
+                        error = ex.getMessage();
+                        invalidField = premium;
+                    }
+                }
+            }
+            if (error != null) {
+                event.consume();
+                Alert alert = new Alert(Alert.AlertType.ERROR, error, ButtonType.OK);
+                alert.setHeaderText("Check policy details");
+                alert.showAndWait();
+                invalidField.requestFocus();
+            }
+        });
         dialog.setResultConverter(button -> {
             if (button != saveType) return false;
             try {
