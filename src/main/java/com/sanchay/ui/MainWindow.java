@@ -9,6 +9,7 @@ import com.sanchay.ui.categories.CategoriesScreen;
 import com.sanchay.ui.help.HelpScreen;
 import com.sanchay.ui.dashboard.DashboardScreen;
 import com.sanchay.ui.profile.ProfileScreen;
+import com.sanchay.ui.insurance.InsuranceScreen;
 import com.sanchay.ui.recurring.RecordRecurringDialog;
 import com.sanchay.ui.recurring.RecurringScreen;
 import com.sanchay.ui.recurring.SkipRecurringDialog;
@@ -41,6 +42,7 @@ public class MainWindow {
     private ReportsScreen    reportsScreen;
     private SettingsScreen   settingsScreen;
     private ProfileScreen    profileScreen;
+    private InsuranceScreen  insuranceScreen;
     private CategoriesScreen categoriesScreen;
     private FinancialPlanningScreen financialPlanningScreen;
     private TransactionsScreen transactionsScreen;
@@ -177,6 +179,7 @@ public class MainWindow {
                 buildNavButton("Dashboard",  "🏠  Dashboard"),
                 accountsBtn,
                 buildNavButton("Recurring",  "🔁  Recurring"),
+                buildNavButton("Insurance",   "🛡  Insurance"),
                 buildNavButton("Reports",         "📊  Reports"),
                 buildNavButton("FinancialPlan",   "🌐  Financial Plan"),
                 buildNavButton("Categories",      "🗂️  Categories")
@@ -289,6 +292,11 @@ public class MainWindow {
                 if (recurringScreen == null) recurringScreen = new RecurringScreen(this);
                 recurringScreen.refresh();
                 yield recurringScreen.getView();
+            }
+            case "Insurance" -> {
+                if (insuranceScreen == null) insuranceScreen = new InsuranceScreen();
+                else insuranceScreen.refresh();
+                yield insuranceScreen.getView();
             }
             case "Reports" -> {
                 if (reportsScreen == null) reportsScreen = new ReportsScreen();

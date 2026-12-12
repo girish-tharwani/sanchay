@@ -18,6 +18,7 @@ public class DataStore {
     private final List<RecurringTransaction> recurring      = new ArrayList<>();
     private final List<Category>             categories     = new ArrayList<>();
     private final List<FamilyMember>         familyMembers  = new ArrayList<>();
+    private final List<InsurancePolicy>       insurancePolicies = new ArrayList<>();
     private final List<ImportMapping>        importMappings = new ArrayList<>();
     private final List<CategoryRule>         categoryRules  = new ArrayList<>();
     private final List<TypeRule>             typeRules      = new ArrayList<>();
@@ -54,6 +55,7 @@ public class DataStore {
         recurring.clear();
         categories.clear();
         familyMembers.clear();
+        insurancePolicies.clear();
         importMappings.clear();
         categoryRules.clear();
         typeRules.clear();
@@ -167,6 +169,13 @@ public class DataStore {
     }
     public List<Category>             getCategories()          { return Collections.unmodifiableList(categories); }
     public List<FamilyMember>         getFamilyMembers()       { return Collections.unmodifiableList(familyMembers); }
+    public List<InsurancePolicy> getInsurancePolicies() { return Collections.unmodifiableList(insurancePolicies); }
+    public void addInsurancePolicy(InsurancePolicy policy) { insurancePolicies.add(policy); if (persistence != null) persistence.saveInsurancePolicies(this); }
+    public void addInsurancePolicyInternal(InsurancePolicy policy) { if (policy != null) insurancePolicies.add(policy); }
+    public void updateInsurancePolicy(InsurancePolicy policy) {
+        for (int i = 0; i < insurancePolicies.size(); i++) if (insurancePolicies.get(i).getId().equals(policy.getId())) { insurancePolicies.set(i, policy); if (persistence != null) persistence.saveInsurancePolicies(this); return; }
+    }
+    public void deleteInsurancePolicy(String id) { insurancePolicies.removeIf(p -> id.equals(p.getId())); if (persistence != null) persistence.saveInsurancePolicies(this); }
     public List<ImportMapping>        getImportMappings()      { return Collections.unmodifiableList(importMappings); }
     public List<CategoryRule>         getCategoryRules()       { return Collections.unmodifiableList(categoryRules); }
     public List<TypeRule>             getTypeRules()           { return Collections.unmodifiableList(typeRules); }

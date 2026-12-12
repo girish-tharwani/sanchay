@@ -29,6 +29,7 @@ public class PersistenceService {
     private static final String TYPE_RULES       = "type_rules.json";
     private static final String LOAN_SCHEDULES   = "loan_schedules.json";
     private static final String MARKET_VALUES    = "market_values.json";
+    private static final String INSURANCE_POLICIES = "insurance_policies.json";
 
     private static final Gson GSON = new GsonBuilder()
             .setPrettyPrinting()
@@ -76,6 +77,17 @@ public class PersistenceService {
         loadTypeRules(store);
         loadLoanSchedules(store);
         loadMarketValues(store);
+        loadInsurancePolicies(store);
+    }
+
+    private void loadInsurancePolicies(DataStore store) {
+        Path p = dataFolder.resolve(INSURANCE_POLICIES);
+        if (!Files.exists(p)) return;
+        try {
+            Type type = new TypeToken<List<InsurancePolicy>>(){}.getType();
+            List<InsurancePolicy> list = GSON.fromJson(readFile(p), type);
+            if (list != null) list.forEach(store::addInsurancePolicyInternal);
+        } catch (Exception e) { System.err.println("Sanchay: failed to load " + INSURANCE_POLICIES + ": " + e.getMessage()); }
     }
 
     private void loadSettings(DataStore store) {
@@ -343,6 +355,10 @@ public class PersistenceService {
         atomicWrite(MARKET_VALUES, GSON.toJson(store.getMarketValues()));
     }
 
+    public void saveInsurancePolicies(DataStore store) {
+        atomicWrite(INSURANCE_POLICIES, GSON.toJson(store.getInsurancePolicies()));
+    }
+
     public void saveAll(DataStore store) {
         saveAccounts(store);
         saveTransactions(store);
@@ -354,6 +370,7 @@ public class PersistenceService {
         saveTypeRules(store);
         saveLoanSchedules(store);
         saveMarketValues(store);
+        saveInsurancePolicies(store);
         saveCategoryRules(store);
     }
 
