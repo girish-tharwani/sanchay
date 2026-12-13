@@ -57,6 +57,7 @@ public class AccountDialog {
             secondHolderCb.setVisible(n);
             secondHolderCb.setManaged(n);
         });
+        TextArea notesFld = notesField(isNew ? null : existing.getNotes());
 
         UiUtils.addFormRow(g,  0, "Name*",           nameFld);
         UiUtils.addFormRow(g,  1, "Description",     descFld);
@@ -70,6 +71,7 @@ public class AccountDialog {
         UiUtils.addFormRow(g,  9, "Opening Balance", openBalFld);
         UiUtils.addFormRow(g, 10, "Joint Account",   jointCb);
         UiUtils.addFormRow(g, 11, "Second Holder",   secondHolderCb);
+        UiUtils.addFormRow(g, 12, "Notes",            notesFld);
 
         dlg.getDialogPane().setContent(scrolled(g));
         ButtonType saveBtn = UiUtils.addSaveCancel(dlg.getDialogPane());
@@ -91,6 +93,7 @@ public class AccountDialog {
             } catch (NumberFormatException ignore) {}
             acc.setJointAccount(jointCb.isSelected());
             acc.setSecondHolderName(jointCb.isSelected() ? secondHolderCb.getEditor().getText().trim() : null);
+            acc.setNotes(optionalText(notesFld.getText()));
             acc.setStatus("Active".equals(statusCb.getValue()) ? Account.Status.ACTIVE : Account.Status.CLOSED);
             if (isNew) DataStore.getInstance().addAccount(acc);
             else DataStore.getInstance().getPersistence().saveAccounts(DataStore.getInstance());
@@ -130,6 +133,7 @@ public class AccountDialog {
             addOnHolderCb.setVisible(n);
             addOnHolderCb.setManaged(n);
         });
+        TextArea notesFld = notesField(isNew ? null : existing.getNotes());
 
         TextField currencyFld = new TextField("INR");
         currencyFld.setEditable(false);
@@ -151,6 +155,7 @@ public class AccountDialog {
         UiUtils.addFormRow(g,  9, "Payment Due (days)", dueDays);
         UiUtils.addFormRow(g, 10, "Add-on Card",        addOnCb);
         UiUtils.addFormRow(g, 11, "Add-on Card Holder", addOnHolderCb);
+        UiUtils.addFormRow(g, 12, "Notes",              notesFld);
 
         dlg.getDialogPane().setContent(scrolled(g));
         ButtonType saveBtn = UiUtils.addSaveCancel(dlg.getDialogPane());
@@ -172,6 +177,7 @@ public class AccountDialog {
             acc.setAddOnCard(addOnCb.isSelected());
             acc.setAddOnCardHolderName(addOnCb.isSelected() ?
                     addOnHolderCb.getEditor().getText().trim() : null);
+            acc.setNotes(optionalText(notesFld.getText()));
             CreditCardAccount.CardStatus cs = parseCardStatus(statusCb.getValue());
             acc.setCardStatus(cs);
             acc.setStatus(cs == CreditCardAccount.CardStatus.ACTIVE ? Account.Status.ACTIVE : Account.Status.CLOSED);
@@ -230,6 +236,7 @@ public class AccountDialog {
             coApplicantCb.setVisible(n);
             coApplicantCb.setManaged(n);
         });
+        TextArea notesFld = notesField(isNew ? null : existing.getNotes());
 
         TextField currencyFld = new TextField("INR");
         currencyFld.setEditable(false);
@@ -255,6 +262,7 @@ public class AccountDialog {
         UiUtils.addFormRow(g, 13, "Opening Date",               openDatePicker);
         UiUtils.addFormRow(g, 14, "Joint Account",              jointCb);
         UiUtils.addFormRow(g, 15, "Co-applicant",               coApplicantCb);
+        UiUtils.addFormRow(g, 16, "Notes",                      notesFld);
 
         dlg.getDialogPane().setContent(scrolled(g));
         ButtonType saveBtn = UiUtils.addSaveCancel(dlg.getDialogPane());
@@ -287,6 +295,7 @@ public class AccountDialog {
             acc.setOpeningDate(openDatePicker.getValue() != null ? openDatePicker.getValue() : LocalDate.now());
             acc.setJointAccount(jointCb.isSelected());
             acc.setCoApplicantName(jointCb.isSelected() ? coApplicantCb.getEditor().getText().trim() : null);
+            acc.setNotes(optionalText(notesFld.getText()));
             LoanAccount.LoanStatus ls = parseLoanStatus(statusCb.getValue());
             acc.setLoanStatus(ls);
             acc.setStatus(ls == LoanAccount.LoanStatus.ACTIVE ? Account.Status.ACTIVE : Account.Status.CLOSED);
@@ -371,6 +380,7 @@ public class AccountDialog {
         statusCb.getItems().addAll("Active", "Redeemed");
         statusCb.setValue(isNew ? "Active" : formatInvestmentStatus(existing.getInvestmentStatus()));
         statusCb.setMaxWidth(Double.MAX_VALUE);
+        TextArea notesFld = notesField(isNew ? null : existing.getNotes());
 
         UiUtils.addFormRow(g, 0, "Name*",                    nameFld);
         UiUtils.addFormRow(g, 1, "Description",              descFld);
@@ -380,6 +390,7 @@ public class AccountDialog {
         UiUtils.addFormRow(g, 5, "Status",                   statusCb);
         UiUtils.addFormRow(g, 6, "Account Number",           folioFld);
         UiUtils.addFormRow(g, 7, "Opening Invested Amount*", invAmtFld);
+        UiUtils.addFormRow(g, 8, "Notes",                   notesFld);
 
         dlg.getDialogPane().setContent(scrolled(g));
         ButtonType saveBtn = UiUtils.addSaveCancel(dlg.getDialogPane());
@@ -392,6 +403,7 @@ public class AccountDialog {
             if (!isNew) acc.setName(name);
             acc.setDescription(descFld.getText().trim());
             acc.setInstitutionName(institutionFld.getText().trim());
+            acc.setNotes(optionalText(notesFld.getText()));
             acc.setFolioAccountNumber(folioFld.getText().trim());
             try { acc.setInvestedAmountPaise(Math.round(
                     Double.parseDouble(invAmtFld.getText().replace(",", "")) * 100));
@@ -517,6 +529,20 @@ public class AccountDialog {
         tf.setPromptText(prompt);
         tf.setMaxWidth(Double.MAX_VALUE);
         return tf;
+    }
+
+    private static TextArea notesField(String value) {
+        TextArea notes = new TextArea(nvl(value));
+        notes.setPromptText("Optional notes");
+        notes.setPrefRowCount(3);
+        notes.setWrapText(true);
+        notes.setMaxWidth(Double.MAX_VALUE);
+        return notes;
+    }
+
+    private static String optionalText(String value) {
+        String trimmed = value == null ? "" : value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
 

@@ -429,8 +429,7 @@ public class AccountsScreen {
             }
         }
 
-        if (acc.getNotes() != null && !acc.getNotes().isBlank())
-            addField(fields, "Notes", acc.getNotes());
+        addField(fields, "Notes", acc.getNotes());
 
         Button editBtn = new Button("Edit");
         editBtn.getStyleClass().add("btn-gold");
